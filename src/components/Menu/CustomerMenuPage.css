@@ -1156,13 +1156,17 @@
   /* Modals on Mobile */
   .preorder-modal-card {
     width: 94% !important;
-    max-width: 420px !important;
-    max-height: 90dvh !important;
+    max-width: 440px !important;
+    max-height: 94dvh !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior: contain !important;
     padding: 18px 14px !important;
     border-radius: 14px !important;
+  }
+
+  .preorder-modal-card .orders-inline-scroll {
+    max-height: calc(88dvh - 130px) !important;
   }
 
   .preorder-success-card {

@@ -91,6 +91,8 @@ export default function CustomerMenuPage() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [customerName, setCustomerName] = useState(() => customerUser?.name || '');
   const [customerPhone, setCustomerPhone] = useState(() => customerUser?.phone || '');
+  const [orderType, setOrderType] = useState('live'); // 'live' | 'delivery'
+  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [orderNote, setOrderNote] = useState('');
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -555,6 +557,9 @@ export default function CustomerMenuPage() {
         invoiceNumber: nextPreOrderNumber,
         customerName: trimmedName,
         customerPhone: cleanPhone,
+        orderType,
+        orderTypeLabel: orderType === 'delivery' ? 'Delivery Order' : 'Live Order (Counter Pickup)',
+        deliveryAddress: orderType === 'delivery' ? deliveryAddress.trim() : '',
         items: preCart.map((item) => ({
           id: item.id,
           name: item.name,
@@ -1279,6 +1284,78 @@ export default function CustomerMenuPage() {
               </div>
             </div>
 
+            {/* Order Mode Selector with Live Order Highlight */}
+            <div style={{ marginBottom: '12px', background: '#f8fafc', padding: '8px 10px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Fulfillment Mode
+                </span>
+                {orderType === 'live' && (
+                  <span style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a', padding: '1px 7px', borderRadius: '10px', fontSize: '10px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#d97706', display: 'inline-block' }} />
+                    LIVE HIGHLIGHT
+                  </span>
+                )}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                <button
+                  type="button"
+                  onClick={() => setOrderType('live')}
+                  style={{
+                    padding: '7px 6px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    border: orderType === 'live' ? '2px solid #d97706' : '1px solid #cbd5e1',
+                    background: orderType === 'live' ? 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)' : '#ffffff',
+                    color: orderType === 'live' ? '#92400e' : '#64748b',
+                    boxShadow: orderType === 'live' ? '0 2px 6px rgba(217, 119, 6, 0.2)' : 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '5px',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <span>⚡ Live Order</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrderType('delivery')}
+                  style={{
+                    padding: '7px 6px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    border: orderType === 'delivery' ? '2px solid #0284c7' : '1px solid #cbd5e1',
+                    background: orderType === 'delivery' ? 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)' : '#ffffff',
+                    color: orderType === 'delivery' ? '#0369a1' : '#64748b',
+                    boxShadow: orderType === 'delivery' ? '0 2px 6px rgba(2, 132, 199, 0.2)' : 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '5px',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <span>🚚 Delivery</span>
+                </button>
+              </div>
+              {orderType === 'live' ? (
+                <div style={{ marginTop: '6px', fontSize: '11px', color: '#b45309', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span>⚡</span>
+                  <span>Store Pickup &bull; Ready in 5-10 mins on NH 44</span>
+                </div>
+              ) : (
+                <div style={{ marginTop: '6px', fontSize: '11px', color: '#0369a1', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span>🚚</span>
+                  <span>Doorstep delivery parcel packed fresh</span>
+                </div>
+              )}
+            </div>
+
             {/* Tray items list */}
             {preCart.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '36px 12px', color: '#64748b' }}>
@@ -1529,6 +1606,101 @@ export default function CustomerMenuPage() {
               )}
 
               <form onSubmit={handleSubmitPreOrder} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {/* Order Type Selection: Live Order vs Delivery Order */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '8px' }}>
+                    Fulfillment Type <span style={{ color: '#ef4444' }}>*</span>
+                  </label>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                    {/* Live Order Card */}
+                    <div
+                      onClick={() => setOrderType('live')}
+                      style={{
+                        padding: '12px 14px',
+                        borderRadius: '10px',
+                        border: orderType === 'live' ? '2px solid #d97706' : '1.5px solid #e2e8f0',
+                        background: orderType === 'live' ? '#fffbeb' : '#ffffff',
+                        cursor: 'pointer',
+                        boxShadow: orderType === 'live' ? '0 3px 12px rgba(217, 119, 6, 0.18)' : 'none',
+                        position: 'relative',
+                        transition: 'all 0.18s ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                        <span style={{ fontSize: '13px', fontWeight: 800, color: orderType === 'live' ? '#92400e' : '#1e293b', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <span>⚡</span> Live Order
+                        </span>
+                        {orderType === 'live' && (
+                          <span style={{ background: '#d97706', color: '#ffffff', fontSize: '10px', fontWeight: 800, padding: '1px 6px', borderRadius: '4px' }}>
+                            ACTIVE
+                          </span>
+                        )}
+                      </div>
+                      <p style={{ margin: 0, fontSize: '11.5px', color: '#64748b', lineHeight: 1.3 }}>
+                        Instant counter pickup on NH 44 with zero wait time.
+                      </p>
+                    </div>
+
+                    {/* Delivery Order Card */}
+                    <div
+                      onClick={() => setOrderType('delivery')}
+                      style={{
+                        padding: '12px 14px',
+                        borderRadius: '10px',
+                        border: orderType === 'delivery' ? '2px solid #0284c7' : '1.5px solid #e2e8f0',
+                        background: orderType === 'delivery' ? '#f0f9ff' : '#ffffff',
+                        cursor: 'pointer',
+                        boxShadow: orderType === 'delivery' ? '0 3px 12px rgba(2, 132, 199, 0.18)' : 'none',
+                        position: 'relative',
+                        transition: 'all 0.18s ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                        <span style={{ fontSize: '13px', fontWeight: 800, color: orderType === 'delivery' ? '#0369a1' : '#1e293b', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <span>🚚</span> Delivery Order
+                        </span>
+                        {orderType === 'delivery' && (
+                          <span style={{ background: '#0284c7', color: '#ffffff', fontSize: '10px', fontWeight: 800, padding: '1px 6px', borderRadius: '4px' }}>
+                            ACTIVE
+                          </span>
+                        )}
+                      </div>
+                      <p style={{ margin: 0, fontSize: '11.5px', color: '#64748b', lineHeight: 1.3 }}>
+                        Pack for local delivery or highway dispatch.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Delivery Address if Delivery Order chosen */}
+                {orderType === 'delivery' && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                      Delivery Location / Landmark <span style={{ color: '#ef4444' }}>*</span>
+                    </label>
+                    <textarea
+                      rows={2}
+                      required
+                      placeholder="Enter delivery address, hotel/vehicle stop, or landmark in Krishnagiri..."
+                      value={deliveryAddress}
+                      onChange={(e) => setDeliveryAddress(e.target.value)}
+                      style={{
+                        width: '100%',
+                        background: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: '8px',
+                        padding: '10px 14px',
+                        color: '#0f172a',
+                        fontSize: '13px',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        resize: 'none',
+                      }}
+                      onFocus={(e) => (e.target.style.borderColor = '#0284c7')}
+                      onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
+                    />
+                  </div>
+                )}
                 {/* Name */}
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
@@ -2165,15 +2337,19 @@ export default function CustomerMenuPage() {
                 </div>
               </div>
 
-              {/* Orders List Container */}
+              {/* Orders List Container: Long comfortable height showing up to 5 orders in open with inline scroll */}
               <div
+                className="orders-inline-scroll"
                 style={{
                   padding: '16px 20px',
                   overflowY: 'auto',
+                  maxHeight: 'min(76vh, 680px)',
                   flex: 1,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px',
+                  scrollbarWidth: 'thin',
+                  scrollbarColor: '#d97706 #fef3c7',
                 }}
               >
                 {customerPreOrders.length === 0 ? (
@@ -2189,6 +2365,7 @@ export default function CustomerMenuPage() {
                     const isPending = order.status === 'pending';
                     const isAccepted = order.status === 'accepted';
                     const isBilled = order.status === 'billed';
+                    const isDelivery = order.orderType === 'delivery';
                     const formattedDate = order.createdAt
                       ? new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ', ' + new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
                       : 'Recently';
@@ -2204,15 +2381,23 @@ export default function CustomerMenuPage() {
                           boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
                         }}
                       >
-                        {/* Order Card Top: Bill No & Status */}
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                          <div>
+                        {/* Order Card Top: Bill No & Status & Order Type Highlight */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             <span className="bill-number-badge">
                               🏷️ {order.invoiceNumber || order.id}
                             </span>
-                            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
-                              Placed: {formattedDate}
-                            </div>
+                            {/* Live Order vs Delivery Order Highlight Badge */}
+                            {isDelivery ? (
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', borderRadius: '14px', padding: '2px 8px', fontSize: '11px', fontWeight: 700 }}>
+                                🚚 Delivery Order
+                              </span>
+                            ) : (
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#fef3c7', color: '#92400e', border: '1.5px solid #f59e0b', borderRadius: '14px', padding: '2px 9px', fontSize: '11px', fontWeight: 800, boxShadow: '0 1px 4px rgba(245, 158, 11, 0.2)' }}>
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#d97706', display: 'inline-block' }} />
+                                ⚡ LIVE ORDER (Counter Pickup)
+                              </span>
+                            )}
                           </div>
 
                           <div>
@@ -2234,6 +2419,19 @@ export default function CustomerMenuPage() {
                               </span>
                             )}
                           </div>
+                        </div>
+
+                        {/* Placed Date & Optional Delivery Address */}
+                        <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span>Placed: {formattedDate}</span>
+                          {order.deliveryAddress && (
+                            <>
+                              <span>&bull;</span>
+                              <span style={{ color: '#0369a1', fontWeight: 600 }}>
+                                📍 Delivery: {order.deliveryAddress}
+                              </span>
+                            </>
+                          )}
                         </div>
 
                         {/* Status Description Callout */}

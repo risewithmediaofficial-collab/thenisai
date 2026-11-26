@@ -135,8 +135,11 @@ export function lockScroll() {
       window.__lenis.scrollTo(savedScrollY, { immediate: true });
     }
 
-    document.body.classList.add('modal-open');
-    document.documentElement.classList.add('modal-open');
+    // Only apply overflow:hidden on non-admin/non-workspace routes
+    if (!isWorkspaceRoute()) {
+      document.body.classList.add('modal-open');
+      document.documentElement.classList.add('modal-open');
+    }
 
     // 4. Prevent wheel, touch, key, and scroll leaks to background
     window.addEventListener('wheel', handleWheel, { passive: false });
@@ -149,6 +152,7 @@ export function lockScroll() {
 export function unlockScroll() {
   lockCount = Math.max(0, lockCount - 1);
   if (lockCount === 0) {
+    // Only remove if it was actually added (workspace routes skip adding it)
     document.body.classList.remove('modal-open');
     document.documentElement.classList.remove('modal-open');
 

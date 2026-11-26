@@ -1058,6 +1058,9 @@ export function CartProvider({ children }) {
       id: orderData.id && !orderData.id.includes('PRE - ORD') ? orderData.id : uniqueId,
       invoiceNumber,
       customerPhone: cleanPhone,
+      orderType: orderData.orderType === 'delivery' ? 'delivery' : 'live',
+      orderTypeLabel: orderData.orderType === 'delivery' ? 'Delivery Order' : 'Live Order (Counter Pickup)',
+      deliveryAddress: orderData.deliveryAddress || '',
       status: 'pending',
       createdAt: Date.now(),
     };

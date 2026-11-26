@@ -1164,12 +1164,21 @@ export default function BillingCounter() {
   const pendingPreOrdersList = useMemo(() => (preOrders || []).filter((o) => o.status === 'pending'), [preOrders]);
   const acceptedPreOrdersList = useMemo(() => (preOrders || []).filter((o) => o.status === 'accepted'), [preOrders]);
   const billedPreOrdersList = useMemo(() => (preOrders || []).filter((o) => o.status === 'billed'), [preOrders]);
+  const livePreOrdersList = useMemo(() => (preOrders || []).filter((o) => (o.orderType || 'live') === 'live'), [preOrders]);
+  const deliveryPreOrdersList = useMemo(() => (preOrders || []).filter((o) => o.orderType === 'delivery'), [preOrders]);
 
   const filteredPreOrders = useMemo(() => {
     if (!preOrders || !Array.isArray(preOrders)) return [];
     return preOrders.filter((order) => {
-      const matchStatus = preOrderFilter === 'all' || order.status === preOrderFilter;
-      if (!matchStatus) return false;
+      let matchFilter = true;
+      if (preOrderFilter === 'live') {
+        matchFilter = (order.orderType || 'live') === 'live';
+      } else if (preOrderFilter === 'delivery') {
+        matchFilter = order.orderType === 'delivery';
+      } else if (preOrderFilter !== 'all') {
+        matchFilter = order.status === preOrderFilter;
+      }
+      if (!matchFilter) return false;
       if (!preOrderSearch.trim()) return true;
       const q = preOrderSearch.toLowerCase().trim();
       const name = (order.customerName || '').toLowerCase();
@@ -5193,6 +5202,8 @@ export default function BillingCounter() {
               <div className="online-filter-chips">
                 {[
                   { id: 'all', label: `All Orders (${(preOrders || []).length})` },
+                  { id: 'live', label: `⚡ Live Orders (${livePreOrdersList.length})` },
+                  { id: 'delivery', label: `🚚 Delivery (${deliveryPreOrdersList.length})` },
                   { id: 'pending', label: `Pending (${pendingPreOrdersList.length})` },
                   { id: 'accepted', label: `Accepted (${acceptedPreOrdersList.length})` },
                   { id: 'billed', label: `Billed (${billedPreOrdersList.length})` },
@@ -5288,11 +5299,28 @@ export default function BillingCounter() {
                                 📞 {order.customerPhone}
                               </a>
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '5px', fontSize: '12px', color: '#64748b' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px', flexWrap: 'wrap' }}>
                               <span>ID: <strong style={{ color: '#334155' }}>{order.id}</strong></span>
                               <span>&bull;</span>
                               <span>Placed: {formattedDate}</span>
+                              <span>&bull;</span>
+                              {order.orderType === 'delivery' ? (
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', borderRadius: '12px', padding: '1px 8px', fontSize: '11px', fontWeight: 700 }}>
+                                  🚚 Delivery Order
+                                </span>
+                              ) : (
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: '#fef3c7', color: '#92400e', border: '1.5px solid #f59e0b', borderRadius: '12px', padding: '1px 9px', fontSize: '11px', fontWeight: 800, boxShadow: '0 1px 4px rgba(245, 158, 11, 0.2)' }}>
+                                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#d97706', display: 'inline-block' }} />
+                                  ⚡ LIVE ORDER (Store Pickup)
+                                </span>
+                              )}
                             </div>
+                            {order.deliveryAddress && (
+                              <div style={{ marginTop: '5px', fontSize: '11.5px', color: '#0369a1', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span>📍</span>
+                                <span>Delivery Address: {order.deliveryAddress}</span>
+                              </div>
+                            )}
                           </div>
 
                           {/* Status Badge */}

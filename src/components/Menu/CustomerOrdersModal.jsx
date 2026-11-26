@@ -164,7 +164,7 @@ export default function CustomerOrdersModal() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white border border-[#EAE2D5] rounded-2xl w-full max-w-[540px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+              className="bg-white border border-[#EAE2D5] rounded-2xl w-full max-w-[580px] max-h-[94vh] flex flex-col shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
@@ -205,8 +205,8 @@ export default function CustomerOrdersModal() {
                 </div>
               </div>
 
-              {/* Orders List / Scrollable Area */}
-              <div className="p-4 sm:p-5 overflow-y-auto space-y-3.5 flex-1">
+              {/* Orders List / Scrollable Area: Long comfortable height showing up to 5 orders in open with inline scroll */}
+              <div className="p-4 sm:p-5 overflow-y-auto space-y-3.5 flex-1 max-h-[min(76vh,680px)] orders-inline-scroll">
                 {isLoadingCustomerOrders && customerPreOrders.length === 0 ? (
                   <div className="py-12 text-center text-xs text-gray-500">
                     Loading your pre-orders...
@@ -236,6 +236,7 @@ export default function CustomerOrdersModal() {
                     const status = order.status || 'pending';
                     const isAccepted = status === 'accepted' || status === 'confirmed';
                     const isCompleted = status === 'completed' || status === 'billed';
+                    const isDelivery = order.orderType === 'delivery';
 
                     return (
                       <div
@@ -243,13 +244,21 @@ export default function CustomerOrdersModal() {
                         className="bg-white border border-[#EAE2D5] rounded-xl p-3.5 sm:p-4 shadow-2xs space-y-2.5"
                       >
                         <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
-                          <div>
+                          <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-bold text-xs text-gray-900 block">
                               #{order.invoiceNumber || order.id}
                             </span>
-                            <span className="text-[10px] text-gray-400">
-                              {order.createdAt ? new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently placed'}
-                            </span>
+                            {/* Live Order vs Delivery Order Highlight Badge */}
+                            {isDelivery ? (
+                              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10.5px] font-bold">
+                                🚚 Delivery Order
+                              </span>
+                            ) : (
+                              <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 text-[10.5px] font-extrabold flex items-center gap-1 shadow-2xs">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse inline-block" />
+                                ⚡ LIVE ORDER (Counter Pickup)
+                              </span>
+                            )}
                           </div>
 
                           <span
@@ -263,6 +272,21 @@ export default function CustomerOrdersModal() {
                           >
                             {isCompleted ? '✓ Completed' : isAccepted ? '🔥 Kitchen Ready' : '⏳ Order Received'}
                           </span>
+                        </div>
+
+                        {/* Placed Time & Address */}
+                        <div className="text-[11px] text-gray-500 flex items-center gap-2 flex-wrap">
+                          <span>
+                            Placed: {order.createdAt ? new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently placed'}
+                          </span>
+                          {order.deliveryAddress && (
+                            <>
+                              <span>&bull;</span>
+                              <span className="text-blue-700 font-semibold">
+                                📍 Delivery: {order.deliveryAddress}
+                              </span>
+                            </>
+                          )}
                         </div>
 
                         {/* Order Items */}
