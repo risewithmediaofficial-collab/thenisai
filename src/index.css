@@ -25881,7 +25881,6 @@ section.tab-content,
 .admin-content-area .orders-cards-list,
 .admin-content-area .activity-audit-table-wrap,
 .billing-pos-root .inventory-table-wrap,
-.billing-pos-root .online-orders-list,
 .billing-pos-root .pos-online-table-wrap,
 .company-stock-table-wrap,
 .expenses-table-wrap,
@@ -25899,6 +25898,25 @@ section.tab-content,
   border: 1.5px solid #cbd5e1 !important;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
   position: relative !important;
+}
+
+/* Pre-Orders list: show up to 5 order cards, inline scroll beyond that */
+.billing-pos-root .online-orders-list {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: min(1150px, calc(100dvh - 280px)) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: auto !important;
+  overscroll-behavior: auto !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  position: relative !important;
+  padding-bottom: 8px !important;
 }
 
 /* Shift Invoices & Shift Bills Table: Inline scroll up to 10 bills without scroll locking */
@@ -26005,12 +26023,30 @@ section.tab-content,
 .recycle-table-wrap::-webkit-scrollbar,
 .daily-bills-table-wrap::-webkit-scrollbar,
 .sales-table-card::-webkit-scrollbar,
+.online-orders-list::-webkit-scrollbar {
+  width: 6px !important;
+}
+.online-orders-list::-webkit-scrollbar-track {
+  background: #fef3c7 !important;
+  border-radius: 4px !important;
+}
+.online-orders-list::-webkit-scrollbar-thumb {
+  background: #d97706 !important;
+  border-radius: 4px !important;
+}
+.online-orders-list::-webkit-scrollbar-thumb:hover {
+  background: #b45309 !important;
+}
+.online-orders-list {
+  scrollbar-width: thin !important;
+  scrollbar-color: #d97706 #fef3c7 !important;
+}
+
 .admin-table-wrapper::-webkit-scrollbar,
 .orders-cards-list::-webkit-scrollbar,
 .shift-table-card::-webkit-scrollbar,
 .shift-table-wrap::-webkit-scrollbar,
 .shift-invoices-table-wrap::-webkit-scrollbar,
-.online-orders-list::-webkit-scrollbar,
 .pos-online-table-wrap::-webkit-scrollbar,
 .company-stock-table-wrap::-webkit-scrollbar,
 .expenses-table-wrap::-webkit-scrollbar,
@@ -26032,7 +26068,6 @@ section.tab-content,
 .shift-table-card::-webkit-scrollbar-track,
 .shift-table-wrap::-webkit-scrollbar-track,
 .shift-invoices-table-wrap::-webkit-scrollbar-track,
-.online-orders-list::-webkit-scrollbar-track,
 .pos-online-table-wrap::-webkit-scrollbar-track,
 .company-stock-table-wrap::-webkit-scrollbar-track,
 .expenses-table-wrap::-webkit-scrollbar-track,
@@ -26054,7 +26089,6 @@ section.tab-content,
 .shift-table-card::-webkit-scrollbar-thumb,
 .shift-table-wrap::-webkit-scrollbar-thumb,
 .shift-invoices-table-wrap::-webkit-scrollbar-thumb,
-.online-orders-list::-webkit-scrollbar-thumb,
 .pos-online-table-wrap::-webkit-scrollbar-thumb,
 .company-stock-table-wrap::-webkit-scrollbar-thumb,
 .expenses-table-wrap::-webkit-scrollbar-thumb,
@@ -26076,7 +26110,6 @@ section.tab-content,
 .shift-table-card::-webkit-scrollbar-thumb:hover,
 .shift-table-wrap::-webkit-scrollbar-thumb:hover,
 .shift-invoices-table-wrap::-webkit-scrollbar-thumb:hover,
-.online-orders-list::-webkit-scrollbar-thumb:hover,
 .pos-online-table-wrap::-webkit-scrollbar-thumb:hover,
 .company-stock-table-wrap::-webkit-scrollbar-thumb:hover,
 .expenses-table-wrap::-webkit-scrollbar-thumb:hover,
@@ -26097,7 +26130,6 @@ section.tab-content,
 .shift-table-card,
 .shift-table-wrap,
 .shift-invoices-table-wrap,
-.online-orders-list,
 .pos-online-table-wrap,
 .company-stock-table-wrap,
 .expenses-table-wrap,
