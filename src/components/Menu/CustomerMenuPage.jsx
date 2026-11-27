@@ -92,6 +92,8 @@ export default function CustomerMenuPage() {
   const [customerName, setCustomerName] = useState(() => customerUser?.name || '');
   const [customerPhone, setCustomerPhone] = useState(() => customerUser?.phone || '');
   const [orderType, setOrderType] = useState('live'); // 'live' | 'delivery'
+  const [orderTypeConfirmed, setOrderTypeConfirmed] = useState(false); // true once user picks live/delivery
+  const [fulfillmentDialogItem, setFulfillmentDialogItem] = useState(null); // pending item waiting for type pick
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [orderNote, setOrderNote] = useState('');
   const [formError, setFormError] = useState('');
@@ -109,7 +111,14 @@ export default function CustomerMenuPage() {
   }, [customerUser]);
 
   // Strict Background Scroll Lock when any popup, tray drawer, or modal is active
-  useScrollLock(isCheckoutOpen || Boolean(placedOrder) || isMobileCartOpen || isCustomerLoginOpen || isMyOrdersOpen);
+  useScrollLock(
+    isCheckoutOpen ||
+    Boolean(placedOrder) ||
+    isMobileCartOpen ||
+    isCustomerLoginOpen ||
+    isMyOrdersOpen ||
+    Boolean(fulfillmentDialogItem)
+  );
 
   // Helper functions matching POS Billing exactly
   const isLitreItem = (item) => isLitreProduct(item);
@@ -244,37 +253,17 @@ export default function CustomerMenuPage() {
       }
     }
 
-    const cartItemId = `${item.id}-${portionLabel}`;
+    const customOverride = {
+      portion: portionLabel,
+      unitPrice: finalPrice,
+      unit: portionLabel,
+    };
 
-    setPreCart((prev) => {
-      const existingIndex = prev.findIndex((i) => i.cartItemId === cartItemId);
-      if (existingIndex > -1) {
-        const next = [...prev];
-        const updatedQty = next[existingIndex].quantity + 1;
-        next[existingIndex] = {
-          ...next[existingIndex],
-          quantity: updatedQty,
-          subtotal: updatedQty * finalPrice,
-        };
-        return next;
-      }
-      return [
-        ...prev,
-        {
-          cartItemId,
-          id: item.id,
-          name: item.name || item.englishName,
-          tamilName: item.tamilName || '',
-          portion: portionLabel,
-          weight: portionLabel,
-          unit: portionLabel,
-          price: finalPrice,
-          basePrice: item.price,
-          quantity: 1,
-          subtotal: finalPrice,
-        },
-      ];
-    });
+    if (!orderTypeConfirmed && preCart.length === 0) {
+      setFulfillmentDialogItem({ item, customOverride });
+    } else {
+      addItemToCart(item, customOverride);
+    }
 
     setInlineWeightId(null);
     setInlineMode('g');
@@ -405,16 +394,12 @@ export default function CustomerMenuPage() {
     });
   }, [menuItems, selectedCategory, debouncedSearch]);
 
-  // Add item to pre-order cart
-  const handleAddToCart = useCallback((item) => {
-    if (inlineWeightId === item.id) {
-      confirmAddInline(item);
-      return;
-    }
-
-    const portion = getSelectedPortion(item);
-    const unitPrice = computePrice(item, portion);
+  // Shared helper to push an item (standard or custom inline portion) into preCart
+  const addItemToCart = useCallback((item, customOverride = null) => {
+    const portion = customOverride ? customOverride.portion : getSelectedPortion(item);
+    const unitPrice = customOverride ? customOverride.unitPrice : computePrice(item, portion);
     const isWeight = isKgItem(item) || isLitreItem(item);
+    const unitLabel = customOverride ? customOverride.unit : (isWeight ? portion : getItemUnitDisplay(item));
     const cartItemId = `${item.id}-${portion}`;
 
     setPreCart((prev) => {
@@ -438,7 +423,7 @@ export default function CustomerMenuPage() {
           tamilName: item.tamilName || '',
           portion,
           weight: portion,
-          unit: isWeight ? portion : getItemUnitDisplay(item),
+          unit: unitLabel,
           price: unitPrice,
           basePrice: item.price,
           quantity: 1,
@@ -446,12 +431,38 @@ export default function CustomerMenuPage() {
         },
       ];
     });
-  }, [itemSelections, inlineWeightId, inlineVal, inlineMode, inlineUnit]);
+  }, [itemSelections]);
+
+  // Add item to pre-order cart
+  const handleAddToCart = useCallback((item) => {
+    if (inlineWeightId === item.id) {
+      confirmAddInline(item);
+      return;
+    }
+
+    // If cart is empty and fulfillment type hasn't been confirmed yet, show dialog first
+    if (!orderTypeConfirmed && preCart.length === 0) {
+      setFulfillmentDialogItem({ item, customOverride: null });
+      return;
+    }
+
+    addItemToCart(item);
+  }, [addItemToCart, inlineWeightId, inlineVal, inlineMode, inlineUnit, orderTypeConfirmed, preCart.length]);
+
+  // Confirm fulfillment type from dialog and immediately add pending item to cart
+  const handleSelectFulfillmentAndAdd = useCallback((selectedType) => {
+    setOrderType(selectedType);
+    setOrderTypeConfirmed(true);
+    if (fulfillmentDialogItem?.item) {
+      addItemToCart(fulfillmentDialogItem.item, fulfillmentDialogItem.customOverride || null);
+    }
+    setFulfillmentDialogItem(null);
+  }, [fulfillmentDialogItem, addItemToCart]);
 
   // Update item quantity in pre-order cart
   const handleUpdateQty = useCallback((cartItemId, delta) => {
     setPreCart((prev) => {
-      return prev
+      const next = prev
         .map((item) => {
           if (item.cartItemId === cartItemId) {
             const nextQty = item.quantity + delta;
@@ -465,12 +476,18 @@ export default function CustomerMenuPage() {
           return item;
         })
         .filter(Boolean);
+      if (next.length === 0) setOrderTypeConfirmed(false);
+      return next;
     });
   }, []);
 
   // Remove item
   const handleRemoveItem = useCallback((cartItemId) => {
-    setPreCart((prev) => prev.filter((i) => i.cartItemId !== cartItemId));
+    setPreCart((prev) => {
+      const next = prev.filter((i) => i.cartItemId !== cartItemId);
+      if (next.length === 0) setOrderTypeConfirmed(false);
+      return next;
+    });
   }, []);
 
   // Totals
@@ -592,6 +609,7 @@ export default function CustomerMenuPage() {
 
       setPlacedOrder(created);
       setPreCart([]);
+      setOrderTypeConfirmed(false);
       setIsCheckoutOpen(false);
       setOrderNote('');
     } catch {
@@ -1300,7 +1318,7 @@ export default function CustomerMenuPage() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
                 <button
                   type="button"
-                  onClick={() => setOrderType('live')}
+                  onClick={() => { setOrderType('live'); setOrderTypeConfirmed(true); }}
                   style={{
                     padding: '7px 6px',
                     borderRadius: '8px',
@@ -1322,7 +1340,7 @@ export default function CustomerMenuPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setOrderType('delivery')}
+                  onClick={() => { setOrderType('delivery'); setOrderTypeConfirmed(true); }}
                   style={{
                     padding: '7px 6px',
                     borderRadius: '8px',
@@ -1525,6 +1543,145 @@ export default function CustomerMenuPage() {
           </button>
         </div>
       )}
+
+      {/* ── Fulfillment Type Prompt Dialog (when adding first item) ───────── */}
+      <AnimatePresence>
+        {fulfillmentDialogItem && (
+          <div
+            className="preorder-modal-backdrop"
+            onClick={() => setFulfillmentDialogItem(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 110,
+              background: 'rgba(15, 23, 42, 0.55)',
+              backdropFilter: 'blur(5px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '16px',
+            }}
+          >
+            <motion.div
+              className="preorder-modal-card"
+              onClick={(e) => e.stopPropagation()}
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              style={{
+                background: '#ffffff',
+                border: '1px solid #e2e8f0',
+                borderRadius: '16px',
+                width: '100%',
+                maxWidth: '420px',
+                padding: '22px',
+                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.18)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '14px', gap: '12px' }}>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, color: '#0f172a' }}>
+                    How would you like to order?
+                  </h3>
+                  <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#64748b' }}>
+                    Select Live Order or Delivery to add{' '}
+                    <strong style={{ color: '#0f172a' }}>
+                      {fulfillmentDialogItem.item?.name || fulfillmentDialogItem.item?.englishName}
+                    </strong>{' '}
+                    to your tray
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFulfillmentDialogItem(null)}
+                  aria-label="Close"
+                  style={{
+                    background: '#f1f5f9',
+                    border: 'none',
+                    borderRadius: '50%',
+                    width: '28px',
+                    height: '28px',
+                    color: '#64748b',
+                    fontSize: '14px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <button
+                  type="button"
+                  onClick={() => handleSelectFulfillmentAndAdd('live')}
+                  style={{
+                    textAlign: 'left',
+                    padding: '14px',
+                    borderRadius: '12px',
+                    border: '2px solid #d97706',
+                    background: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 14px rgba(217, 119, 6, 0.16)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                    transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                    <span style={{ fontSize: '20px' }}>⚡</span>
+                    <span style={{ background: '#d97706', color: '#ffffff', fontSize: '9.5px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
+                      LIVE
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '14px', fontWeight: 800, color: '#92400e' }}>
+                    Live Order
+                  </div>
+                  <p style={{ margin: 0, fontSize: '11.5px', color: '#78350f', lineHeight: 1.35 }}>
+                    Instant counter pickup on NH 44 with zero wait time.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectFulfillmentAndAdd('delivery')}
+                  style={{
+                    textAlign: 'left',
+                    padding: '14px',
+                    borderRadius: '12px',
+                    border: '2px solid #0284c7',
+                    background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 14px rgba(2, 132, 199, 0.14)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                    transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                    <span style={{ fontSize: '20px' }}>🚚</span>
+                    <span style={{ background: '#0284c7', color: '#ffffff', fontSize: '9.5px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
+                      DELIVERY
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '14px', fontWeight: 800, color: '#0369a1' }}>
+                    Delivery Order
+                  </div>
+                  <p style={{ margin: 0, fontSize: '11.5px', color: '#0c4a6e', lineHeight: 1.35 }}>
+                    Packed fresh for local delivery or highway dispatch.
+                  </p>
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* ── Clean White Checkout Details Modal ────────────────────────────── */}
       <AnimatePresence>
