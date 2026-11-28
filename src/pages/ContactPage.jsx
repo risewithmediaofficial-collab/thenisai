@@ -162,13 +162,13 @@ export default function ContactPage() {
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                       Inquiry Category
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                       {['wedding', 'corporate', 'family'].map((type) => (
                         <button
                           key={type}
                           type="button"
                           onClick={() => setInquiryType(type)}
-                          className={`py-2 px-3 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all text-center ${
+                          className={`py-2 px-1 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider transition-all text-center truncate ${
                             inquiryType === type
                               ? 'border-[#D97706] bg-amber-50 text-[#B45309]'
                               : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'

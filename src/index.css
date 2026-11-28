@@ -24914,14 +24914,19 @@ select.stock-form__input {
   .mobile-view-tab {
     min-height: 44px;
   }
-  /* Exceptions: icon-only small buttons */
+  /* Exceptions: icon-only small buttons & circular close buttons */
   .cat-step-btn,
   .line-step-btn,
   .pos-line-del,
   .modal-close-btn,
-  .drawer-close-btn {
-    min-height: 34px;
-    min-width: 34px;
+  .drawer-close-btn,
+  .mobile-tray-close-btn,
+  button[aria-label="Close"] {
+    min-height: 34px !important;
+    min-width: 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
   }
   .pos-category-bar .category-pill,
   .category-pill {

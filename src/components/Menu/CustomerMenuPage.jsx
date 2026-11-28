@@ -1726,6 +1726,7 @@ export default function CustomerMenuPage() {
                 </div>
                 <button
                   type="button"
+                  aria-label="Close"
                   onClick={() => setIsCheckoutOpen(false)}
                   style={{
                     background: '#f1f5f9',
@@ -1783,12 +1784,12 @@ export default function CustomerMenuPage() {
                         transition: 'all 0.18s ease',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: 800, color: orderType === 'live' ? '#92400e' : '#1e293b', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px', marginBottom: '4px' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 800, color: orderType === 'live' ? '#92400e' : '#1e293b', display: 'flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
                           <span>⚡</span> Live Order
                         </span>
                         {orderType === 'live' && (
-                          <span style={{ background: '#d97706', color: '#ffffff', fontSize: '10px', fontWeight: 800, padding: '1px 6px', borderRadius: '4px' }}>
+                          <span style={{ background: '#d97706', color: '#ffffff', fontSize: '9.5px', fontWeight: 800, padding: '1px 6px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
                             ACTIVE
                           </span>
                         )}
@@ -1812,12 +1813,12 @@ export default function CustomerMenuPage() {
                         transition: 'all 0.18s ease',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: 800, color: orderType === 'delivery' ? '#0369a1' : '#1e293b', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px', marginBottom: '4px' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 800, color: orderType === 'delivery' ? '#0369a1' : '#1e293b', display: 'flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
                           <span>🚚</span> Delivery Order
                         </span>
                         {orderType === 'delivery' && (
-                          <span style={{ background: '#0284c7', color: '#ffffff', fontSize: '10px', fontWeight: 800, padding: '1px 6px', borderRadius: '4px' }}>
+                          <span style={{ background: '#0284c7', color: '#ffffff', fontSize: '9.5px', fontWeight: 800, padding: '1px 6px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
                             ACTIVE
                           </span>
                         )}
@@ -2240,6 +2241,7 @@ export default function CustomerMenuPage() {
                 </div>
                 <button
                   type="button"
+                  aria-label="Close"
                   onClick={() => setIsCustomerLoginOpen(false)}
                   style={{
                     background: '#f1f5f9',
@@ -2474,6 +2476,7 @@ export default function CustomerMenuPage() {
 
                   <button
                     type="button"
+                    aria-label="Close"
                     onClick={() => setIsMyOrdersOpen(false)}
                     style={{
                       background: '#f1f5f9',

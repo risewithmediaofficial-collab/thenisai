@@ -21,7 +21,7 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="relative bg-[#FFF9EE] overflow-hidden min-h-[calc(100vh-114px)] lg:h-[calc(100vh-114px)] flex items-center py-3 sm:py-4 lg:py-4 border-b border-[#EAE2D5] font-sans">
+    <section className="relative bg-[#FFF9EE] overflow-hidden lg:min-h-[calc(100vh-114px)] lg:h-[calc(100vh-114px)] flex items-center py-5 sm:py-7 lg:py-4 border-b border-[#EAE2D5] font-sans">
       {/* Soft Bottom Milk Wave matching reference design */}
       <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none z-0">
         <svg
