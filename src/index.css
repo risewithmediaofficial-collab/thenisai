@@ -25680,7 +25680,6 @@ select.stock-form__input {
 /* ── 2. PAGE CONTAINERS & ALL TAB SECTIONS: Strict Flex Column with Zero Viewport Overflow ── */
 .admin-container,
 .pos-inventory-page,
-.pos-online-page,
 .pos-expenses-page,
 .admin-container > .tab-content,
 .admin-container > section.tab-content,
@@ -25709,7 +25708,9 @@ section.tab-content,
 
 /* Shift Invoices Ledger: Outline scroll enabled */
 .pos-shift-ledger,
-.billing-pos-root .pos-shift-ledger {
+.billing-pos-root .pos-shift-ledger,
+.pos-online-page,
+.billing-pos-root .pos-online-page {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   height: auto !important;
@@ -25721,6 +25722,10 @@ section.tab-content,
   box-sizing: border-box !important;
   overscroll-behavior-y: contain !important;
   -webkit-overflow-scrolling: touch !important;
+}
+
+.pos-online-page > * {
+  flex-shrink: 0 !important;
 }
 
 .admin-container {
@@ -25906,11 +25911,12 @@ section.tab-content,
 }
 
 /* Pre-Orders list: show up to 5 order cards, inline scroll beyond that */
-.billing-pos-root .online-orders-list {
+.billing-pos-root .online-orders-list,
+.pos-online-page .online-orders-list {
   flex: 0 0 auto !important;
   min-height: 0 !important;
   height: auto !important;
-  max-height: min(1150px, calc(100dvh - 280px)) !important;
+  max-height: 1100px !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
@@ -25921,7 +25927,7 @@ section.tab-content,
   border: none !important;
   box-shadow: none !important;
   position: relative !important;
-  padding-bottom: 8px !important;
+  padding-bottom: 12px !important;
 }
 
 /* Shift Invoices & Shift Bills Table: Inline scroll up to 10 bills without scroll locking */
@@ -26056,6 +26062,7 @@ section.tab-content,
 .company-stock-table-wrap::-webkit-scrollbar,
 .expenses-table-wrap::-webkit-scrollbar,
 .daily-revenue-scroll-area::-webkit-scrollbar,
+.pos-online-page::-webkit-scrollbar,
 .pos-catalog-pane::-webkit-scrollbar,
 .tray-items-scroll::-webkit-scrollbar,
 .top-sweets-table-wrap::-webkit-scrollbar {
@@ -26077,6 +26084,7 @@ section.tab-content,
 .company-stock-table-wrap::-webkit-scrollbar-track,
 .expenses-table-wrap::-webkit-scrollbar-track,
 .daily-revenue-scroll-area::-webkit-scrollbar-track,
+.pos-online-page::-webkit-scrollbar-track,
 .pos-catalog-pane::-webkit-scrollbar-track,
 .tray-items-scroll::-webkit-scrollbar-track,
 .top-sweets-table-wrap::-webkit-scrollbar-track {
@@ -26098,6 +26106,7 @@ section.tab-content,
 .company-stock-table-wrap::-webkit-scrollbar-thumb,
 .expenses-table-wrap::-webkit-scrollbar-thumb,
 .daily-revenue-scroll-area::-webkit-scrollbar-thumb,
+.pos-online-page::-webkit-scrollbar-thumb,
 .pos-catalog-pane::-webkit-scrollbar-thumb,
 .tray-items-scroll::-webkit-scrollbar-thumb,
 .top-sweets-table-wrap::-webkit-scrollbar-thumb {
@@ -26119,6 +26128,7 @@ section.tab-content,
 .company-stock-table-wrap::-webkit-scrollbar-thumb:hover,
 .expenses-table-wrap::-webkit-scrollbar-thumb:hover,
 .daily-revenue-scroll-area::-webkit-scrollbar-thumb:hover,
+.pos-online-page::-webkit-scrollbar-thumb:hover,
 .pos-catalog-pane::-webkit-scrollbar-thumb:hover,
 .tray-items-scroll::-webkit-scrollbar-thumb:hover,
 .top-sweets-table-wrap::-webkit-scrollbar-thumb:hover {
@@ -26139,6 +26149,7 @@ section.tab-content,
 .company-stock-table-wrap,
 .expenses-table-wrap,
 .daily-revenue-scroll-area,
+.pos-online-page,
 .pos-catalog-pane,
 .tray-items-scroll,
 .top-sweets-table-wrap {
